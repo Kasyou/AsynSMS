@@ -1,0 +1,23 @@
+# Docker 环境配置 — 覆盖 application.yml 中的连接地址
+spring:
+  datasource:
+    url: jdbc:mysql://mysql:3306/asynsms?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
+    username: asynsms
+    password: asynsms123
+
+  data:
+    redis:
+      host: redis
+      port: 6379
+
+  rabbitmq:
+    host: rabbitmq
+    port: 5672
+    username: asynsms
+    password: asynsms123
+
+# 正常模式（展示用）
+sms:
+  mock:
+    success-rate: 0.85
+    delay-ms: 10

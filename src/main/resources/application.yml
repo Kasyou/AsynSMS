@@ -1,0 +1,88 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: asynsms
+
+  # 默认数据源配置（本地开发）
+  datasource:
+    url: jdbc:mysql://localhost:3306/asynsms?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
+    username: asynsms
+    password: asynsms123
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Redis
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 2
+
+  # RabbitMQ
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: asynsms
+    password: asynsms123
+    # 发布确认（消息可靠性）
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        # 手动确认（配合重试逻辑）
+        acknowledge-mode: manual
+        prefetch: 1
+        retry:
+          enabled: false  # 我们自己实现重试逻辑
+        default-requeue-rejected: false
+
+  # Thymeleaf
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    cache: false
+
+# 短信发送模拟配置
+sms:
+  mock:
+    # 模拟短信发送成功率 (0.0 ~ 1.0)，低于此概率的随机数视为发送成功
+    success-rate: 0.85
+    # 模拟发送延迟（毫秒）
+    delay-ms: 100
+  # 全局限流：每秒最大发送条数
+  rate-limit:
+    permits-per-second: 10
+  # 最大重试次数
+  max-retry: 3
+
+# 加密配置（用于API密钥加密存储，生产环境应从外部密钥管理服务获取）
+app:
+  encryption:
+    secret-key: "AsynSMS-Demo-Key-256bit!!!12345"  # 32字节用于AES-256
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
