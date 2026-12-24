@@ -1,5 +1,7 @@
 # AsynSMS — 批量短信推送调度系统
 
+[中文](README.md) | [English](README.en.md) | [日本語](README.ja.md)
+
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.14-brightgreen)](https://spring.io/projects/spring-boot)
 [![Java](https://img.shields.io/badge/Java-21-orange)](https://openjdk.org/projects/jdk/21/)
 [![RabbitMQ](https://img.shields.io/badge/RabbitMQ-4.0-ff69b4)](https://www.rabbitmq.com/)
@@ -24,6 +26,7 @@
 - [数据库设计](#数据库设计)
 - [核心技术深入](#核心技术深入)
 - [项目结构](#项目结构)
+- [运维与排障](#运维与排障)
 
 ---
 
@@ -437,6 +440,16 @@ docker compose up -d --build app
 docker compose down        # 停止服务，保留数据
 docker compose down -v     # 停止服务并清空所有数据
 ```
+
+---
+
+## 运维与排障
+
+后端运维与排障手册（RabbitMQ DLX/DLQ、Redis Lua 限流、MySQL 诊断、Docker Compose 健康检查）：
+
+- 中文：[docs/troubleshooting.md](docs/troubleshooting.md)
+- English: [docs/troubleshooting.en.md](docs/troubleshooting.en.md)
+- 日本語: [docs/troubleshooting.ja.md](docs/troubleshooting.ja.md)
 
 ---
 

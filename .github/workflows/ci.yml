@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compile (Java 21 / Maven)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Compile main sources
+        run: mvn -B -DskipTests compile
+
+      - name: Compile test sources
+        run: mvn -B test-compile
+
+      # NOTE: `mvn -B test` is intentionally NOT run in this job.
+      # The only test class (src/test/java/com/asynsms/AsynSmsApplicationTests.java)
+      # is a @SpringBootTest that boots the full application context, which needs
+      # live MySQL, Redis and RabbitMQ instances (JPA datasource + Rabbit listener
+      # container + Redis connection), so it cannot run on a bare runner.
+      #
+      # To enable the integration test, add GitHub Actions service containers
+      # to this job (mirroring docker-compose.yml) and run `mvn -B test` after
+      # `mvn -B test-compile` for example:
+      #
+      #   services:
+      #     mysql:
+      #       image: mysql:8.0
+      #       env:
+      #         MYSQL_ROOT_PASSWORD: root123
+      #         MYSQL_DATABASE: asynsms
+      #         MYSQL_USER: asynsms
+      #         MYSQL_PASSWORD: asynsms123
+      #       ports:
+      #         - 3306:3306
+      #       options: >-
+      #         --health-cmd="mysqladmin ping -h localhost -u root -proot123"
+      #         --health-interval=10s --health-timeout=5s --health-retries=10
+      #     redis:
+      #       image: redis:7-alpine
+      #       ports:
+      #         - 6379:6379
+      #       options: >-
+      #         --health-cmd="redis-cli ping"
+      #         --health-interval=10s --health-timeout=3s --health-retries=10
+      #     rabbitmq:
+      #       image: rabbitmq:4.0-management-alpine
+      #       env:
+      #         RABBITMQ_DEFAULT_USER: asynsms
+      #         RABBITMQ_DEFAULT_PASS: asynsms123
+      #       ports:
+      #         - 5672:5672
+      #         - 15672:15672
+      #       options: >-
+      #         --health-cmd="rabbitmq-diagnostics check_port_connectivity"
+      #         --health-interval=15s --health-timeout=10s --health-retries=10
+      #
+      #   - name: Run integration test
+      #     run: mvn -B test
+      #
+      # The test application.yml defaults already point at localhost:3306,
+      # localhost:6379 and localhost:5672, so no extra env overrides are needed
+      # once the service containers are mapped to those ports.
